@@ -1,0 +1,92 @@
+package myMain;
+import java.util.Scanner;
+import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.io.FileNotFoundException;
+import java.io.DataInput;
+import java.io.File;
+
+	public class MainClass {
+		static Scanner userinput = new Scanner(System.in);
+		public static void main(String[] args) throws FileNotFoundException {
+			String fileName = "C:\\Users\\Vanst\\OneDrive\\Facial_Scan.txt";
+			File textFile = new File(fileName);
+			Scanner in = new Scanner(textFile);
+			float[][] measure = new float[6][6];
+			
+			for (int j = 0; j < 6; j++) {
+				if (!in.hasNextLine()) break;
+				String line = in.nextLine();
+				Scanner lineScanner = new Scanner(line);
+				List<Float> numbers = new ArrayList<>();
+				
+				while (lineScanner.hasNext()) {
+					if (lineScanner.hasNextFloat()) {
+						numbers.add(lineScanner.nextFloat());
+					}else {
+						lineScanner.next();
+					}
+				}
+				
+				for(int i = 0; i < 6 && i < numbers.size(); i++) {
+						measure[j][i] = numbers.get(i);
+					}
+				lineScanner.close();
+				}
+			in.close();
+			
+			
+			System.out.print("Enter the myster person's measurements (A, B, C, D, E, F): ");
+			for (int i = 0; i < 6; i++) {
+				measure[5][i] = userinput.nextFloat();
+			}
+			
+			double [][] ratio;
+			ratio = new double [6][15];
+			int person;
+			
+			for (person = 0; person < 6; person++) {
+				ratio[person][0] = measure[person][0] / measure[person][1];
+				ratio[person][1] = measure[person][0] / measure[person][2];
+				ratio[person][2] = measure[person][0] / measure[person][3];
+				ratio[person][3] = measure[person][0] / measure[person][4];
+				ratio[person][4] = measure[person][0] / measure[person][5];
+				ratio[person][5] = measure[person][1] / measure[person][2];
+				ratio[person][6] = measure[person][1] / measure[person][3];
+				ratio[person][7] = measure[person][1] / measure[person][4];
+				ratio[person][8] = measure[person][1] / measure[person][5];
+				ratio[person][9] = measure[person][2] / measure[person][3];
+				ratio[person][10] = measure[person][2] / measure[person][4];
+				ratio[person][11] = measure[person][2] / measure[person][5];
+				ratio[person][12] = measure[person][3] / measure[person][4];
+				ratio[person][13] = measure[person][3] / measure[person][5];
+				ratio[person][14] = measure[person][4] / measure[person][5];
+			}
+			
+			double[] mysteryRatios = new double[15];
+			for (int s = 0; s < 15; s++) {
+				mysteryRatios[s] = ratio[5][s];
+			}
+			
+			double[] differences = new double[5];
+			for (person = 0; person < 5; person++) {
+				for (int t = 0; t < 15; t++) {
+					differences[person] += Math.pow((mysteryRatios[t] - ratio[person][t]) / ratio[person][t], 2);
+				}
+			}
+			
+			int closestMatch = 0;
+			for (int x = 1; x < 5; x++) {
+				if (differences[x] < differences[closestMatch]) {
+					closestMatch = x;
+				}
+			}
+		System.out.println("The mystery picture matches Person #" + (closestMatch + 1));	
+        System.out.println("\nProgram ended ...");
+    }
+}
